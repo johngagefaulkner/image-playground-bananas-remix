@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nano Banana 3 Playground</title>
+  <meta name="description" content="Generate, edit, upscale and layer images with Nano Banana 3.">
+  <meta property="og:title" content="Nano Banana 3 Playground">
+  <meta property="og:description" content="Generate, edit, upscale and layer images with Nano Banana 3.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2387a9ff'/%3E%3Cstop offset='.55' stop-color='%23c597ff'/%3E%3Cstop offset='1' stop-color='%23fcbd00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='%23191919'/%3E%3Cpath d='M16 5c.9 5.6 5.4 10.1 11 11-5.6.9-10.1 5.4-11 11-.9-5.6-5.4-10.1-11-11 5.6-.9 10.1-5.4 11-11z' fill='url(%23g)'/%3E%3C/svg%3E">
+  <!-- Icon font: connect early, load in parallel, and keep ligature names ("play_circle") from flashing. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..24,300..400,0..1,0&amp;display=block">
+  <style>
+    /* Reserve each icon's square box so nothing shifts, and hide the raw ligature text until the font is ready. */
+    .icon, .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; overflow: hidden; flex: none; }
+    html.icons-pending .icon, html.icons-pending .material-symbols-outlined { color: transparent !important; }
+  </style>
+  <script>
+    // Reveal icons only once the Material Symbols font has actually loaded. While it loads (or if it never
+    // loads), icons stay as blank fixed-size boxes instead of flashing their ligature names ("play_circle").
+    (function () {
+      var root = document.documentElement, FAMILY = 'Material Symbols Outlined';
+      root.classList.add('icons-pending');
+      if (!document.fonts) { root.classList.remove('icons-pending'); return; }
+      function loaded() {
+        var ok = false;
+        try { document.fonts.forEach(function (f) { if (f.family.replace(/["']/g, '') === FAMILY && f.status === 'loaded') ok = true; }); } catch (e) {}
+        return ok;
+      }
+      function check() { if (loaded()) { root.classList.remove('icons-pending'); document.fonts.removeEventListener('loadingdone', check); } }
+      document.fonts.addEventListener('loadingdone', check);
+      try { document.fonts.load('20px "' + FAMILY + '"', 'home').then(check, function () {}); } catch (e) {}
+      document.fonts.ready.then(check);
+    })();
+  </script>
+  <link rel="stylesheet" href="css/kit.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <link rel="stylesheet" href="css/layers.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gp-mark-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#87a9ff"/><stop offset=".55" stop-color="#c597ff"/><stop offset="1" stop-color="#fcbd00"/>
+      </linearGradient>
+      <symbol id="gp-mark" viewBox="0 0 32 32"><path d="M16 4c1 6.2 5.8 11 12 12-6.2 1-11 5.8-12 12-1-6.2-5.8-11-12-12 6.2-1 11-5.8 12-12z" fill="url(#gp-mark-g)"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- ============================== Connect / onboarding ============================== -->
+  <section id="connect" class="connect hidden" aria-labelledby="cx-title">
+    <div class="cx-pane">
+      <div class="cx-card">
+        <div class="cx-brand">
+          <svg class="cx-mark" width="36" height="36"><use href="#gp-mark"/></svg>
+          <div>
+            <h1 id="cx-title" class="cx-title">Nano Banana 3 Playground</h1>
+            <div class="cx-sub">Generate, edit, upscale and layer images with Nano Banana 3.</div>
+          </div>
+        </div>
+
+        <form id="cxForm" class="cx-form" autocomplete="off" novalidate>
+          <div id="cxError" class="cx-error hidden" role="alert"></div>
+
+          <button type="submit" class="btn primary lg cx-connect" id="cxConnect"><span class="cx-spin"></span><span class="icon sm">key</span><span class="lbl">Select API key</span></button>
+          <div class="cx-or"><span>or</span></div>
+          <button type="button" class="btn outline lg cx-demo" id="cxDemo"><span class="icon sm">play_circle</span>Explore in demo mode</button>
+        </form>
+
+      </div>
+    </div>
+    <div class="cx-art" aria-hidden="true">
+      <div class="cx-art-stack">
+        <figure class="cx-tile t1"><img src="assets/hero_product.jpg" alt=""><figcaption class="chip-overlay"><span class="icon xs">4k</span>Upscaled · 4K</figcaption></figure>
+        <figure class="cx-tile t2 checkerboard"><img src="assets/mug_cutout.png" alt=""><figcaption class="chip-overlay"><span class="icon xs">texture</span>PNG · Transparent</figcaption></figure>
+        <figure class="cx-tile t3"><img src="assets/layers_composite.jpg" alt=""><figcaption class="chip-overlay"><span class="icon xs">photo_library</span>Multi-reference</figcaption></figure>
+        <figure class="cx-tile t4"><img src="assets/maskv1_result.png" alt=""><figcaption class="chip-overlay"><span class="icon xs">ink_highlighter</span>Strict mask edit</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== App shell ============================== -->
+  <div id="app" class="app hidden">
+    <nav class="rail" aria-label="Primary">
+      <button class="rail-logo" data-nav="studio" title="Nano Banana 3 Playground"><svg width="26" height="26"><use href="#gp-mark"/></svg></button>
+      <button class="rail-item" data-nav="studio"><span class="icon">auto_awesome</span><span class="rail-lbl">Studio</span></button>
+      <button class="rail-item" data-nav="explore"><span class="icon">explore</span><span class="rail-lbl">Explore</span></button>
+      <div class="grow"></div>
+      <button class="rail-item sm" id="themeBtn" title="Theme"><span class="icon">dark_mode</span></button>
+    </nav>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="tb-left">
+          <div class="tb-title" id="tbTitle">
+            <input id="sessionTitle" class="tb-title-input" value="Untitled session" spellcheck="false" aria-label="Session title">
+            <span class="icon xs tb-pencil">edit</span>
+          </div>
+          <div class="tb-viewtitle hidden" id="tbViewTitle"></div>
+        </div>
+        <div class="tb-right">
+          <button class="demo-pill hidden" id="demoPill" title="Demo mode — responses are samples. Click to connect."><span class="dot"></span>Demo</button>
+          <button class="btn sm" id="getCodeBtn"><span class="icon">code</span>Get code</button>
+          <button class="btn-icon" id="newSessionBtn" title="New session"><span class="icon">add</span></button>
+          <button class="btn-icon" id="rsToggle" title="Run settings"><span class="icon">tune</span></button>
+        </div>
+      </header>
+
+      <div class="views">
+        <!-- Studio -->
+        <section class="view view-studio" data-view="studio">
+          <div class="chat" id="chat"><div class="chat-inner" id="chatInner"></div></div>
+          <div class="dock" id="dock">
+            <div class="prompt-box gp-prompt" id="promptBox">
+              <div class="tray hidden" id="tray"></div>
+              <textarea id="promptInput" rows="1" placeholder="Describe an image, or attach references to edit…" aria-label="Prompt"></textarea>
+              <div class="bar">
+                <div class="l">
+                  <button class="circle-btn" id="addBtn" title="Add images" aria-label="Add images"><span class="icon">add</span></button>
+                  <button class="btn sm pill tools-pill" id="toolsPill"><span class="icon sm">page_info</span>Tools<span class="tp-count" id="toolsCount"></span></button>
+                  <button class="btn sm pill quick-chip" id="quickChip" title="Run settings"></button>
+                </div>
+                <div class="r">
+                  <span class="att-count t-label t-var hidden" id="attCount"></span>
+                  <button class="run-btn" id="runBtn"><span class="lbl">Run</span><span class="kbd" id="runKbd">Ctrl <span class="icon xs">keyboard_return</span></span></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="drop-overlay hidden" id="dropOverlay">
+            <div class="drop-card">
+              <span class="icon lg">add_photo_alternate</span>
+              <div class="t-headline-2">Drop images to use as references</div>
+              <div class="t-label t-var">Up to 14 · PNG, JPEG, WebP, GIF</div>
+              <div class="disclaimer upload-disclaimer">
+                <p>By using this feature, you confirm that you have the necessary rights to any content that you upload. Do not generate content that infringes on others' intellectual property or privacy rights. Your use of this generative AI service is subject to our Prohibited Use Policy (<a href="https://policies.google.com/terms/generative-ai/use-policy" target="_blank" rel="noopener noreferrer">https://policies.google.com/terms/generative-ai/use-policy</a>).</p>
+                <p>Please note that uploads, including those from Google Workspace, may be used to develop and improve Google products and services in accordance with our terms (<a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener noreferrer">https://ai.google.dev/gemini-api/terms</a>).</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view view-explore hidden" data-view="explore" id="viewExplore"></section>
+      </div>
+    </main>
+
+    <div class="rs-scrim" id="rsScrim"></div>
+    <aside class="ais-run-settings rs" id="runSettings" aria-label="Run settings"></aside>
+  </div>
+
+  <input type="file" id="filePicker" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+  <input type="file" id="canvasPicker" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <script type="module" src="./src/purify.js"></script>
+  <script src="js/safe-storage.js"></script>
+  <script src="js/img.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/code.js"></script>
+  <script src="js/viewer.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/layers.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

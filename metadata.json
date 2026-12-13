@@ -1,0 +1,8 @@
+{
+  "name": "Image Playground | Bananas Remix",
+  "description": "Explore Nano Banana 3: hard-mask editing, native alpha transparency, raster layer decomposition, and layered SVG export with code snippets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
